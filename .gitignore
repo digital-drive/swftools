@@ -1,0 +1,5 @@
+Makefile
+Makefile.common
+config.h
+*.log
+*.status
