@@ -40,6 +40,16 @@
 #include "swfc-interpolation.h"
 #include "swfc-history.h"
 
+char* filename;
+int line;
+int column;
+void (*cleanUp)();
+FILTER* noFilters;
+FILTER_BLUR* noBlur;
+FILTER_BEVEL* noBevel;
+FILTER_DROPSHADOW* noDropshadow;
+FILTER_GRADIENTGLOW* noGradientGlow;
+
 //#define DEBUG
 static char * outputname = "output.swf";
 static int verbose = 2;
@@ -4594,4 +4604,3 @@ int main (int argc,char ** argv)
 
     return 0;
 }
-

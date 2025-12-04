@@ -29,6 +29,11 @@
 #include "../lib/rfxswf.h"
 #include "../lib/args.h"
 
+static void PrintGifError(int ErrorCode)
+{
+    fprintf(stderr, "GIF error: %s\n", GifErrorString(ErrorCode));
+}
+
 #define MAX_INPUT_FILES 1024
 #define VERBOSE(x) (global.verbose>=x)
 #define AS_FIRSTFRAME "if(!n) n=0;"
@@ -230,13 +235,15 @@ TAG *MovieAddFrame(SWF * swf, TAG * t, char *sname, int id, int imgidx)
     }
     fclose(fi);
 
-    if ((gft = DGifOpenFileName(sname)) == NULL) {
+    int gifError = 0;
+    if ((gft = DGifOpenFileName(sname, &gifError)) == NULL) {
         fprintf(stderr, "%s is not a GIF file!\n", sname);
+        PrintGifError(gifError);
         return t;
     }
 
     if (DGifSlurp(gft) != GIF_OK) {
-        PrintGifError();
+        PrintGifError(gft->Error);
         return t;
     }
 
@@ -455,7 +462,10 @@ TAG *MovieAddFrame(SWF * swf, TAG * t, char *sname, int id, int imgidx)
 
     free(pal);
     free(imagedata);
-    DGifCloseFile(gft);
+    gifError = 0;
+    if (DGifCloseFile(gft, &gifError) == GIF_ERROR) {
+        PrintGifError(gifError);
+    }
 
     return t;
 }
@@ -488,8 +498,10 @@ int CheckInputFile(char *fname, char **realname)
     }
     fclose(fi);
 
-    if ((gft = DGifOpenFileName(s)) == NULL) {
+    int gifError = 0;
+    if ((gft = DGifOpenFileName(s, &gifError)) == NULL) {
         fprintf(stderr, "%s is not a GIF file!\n", fname);
+        PrintGifError(gifError);
         return -1;
     }
 
@@ -499,7 +511,7 @@ int CheckInputFile(char *fname, char **realname)
         global.max_image_height = gft->SHeight;
 
     if (DGifSlurp(gft) != GIF_OK) { 
-        PrintGifError();
+        PrintGifError(gft->Error);
         return -1;
     }
     // After DGifSlurp() call, gft->ImageCount become available
@@ -518,7 +530,10 @@ int CheckInputFile(char *fname, char **realname)
             fprintf(stderr, "frame: %u, delay: %.3f sec\n", i + 1, getGifDelayTime(gft, i) / 100.0);
     }
 
-    DGifCloseFile(gft);
+    gifError = 0;
+    if (DGifCloseFile(gft, &gifError) == GIF_ERROR) {
+        PrintGifError(gifError);
+    }
 
     return 0;
 }
